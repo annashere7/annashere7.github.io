@@ -172,6 +172,8 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 30px;pa
 .still{scroll-behavior:auto}
 .still *,.still *::before,.still *::after{transition:none!important;animation:none!important}
 #play{position:fixed;z-index:55;left:12px;bottom:7px;border:0;border-radius:99px;background:rgba(246,242,233,.85);padding:3px 11px;font:600 19px/1.15 var(--hand);color:var(--muted);cursor:pointer}
+.has-play footer{padding-bottom:54px}
+@media (max-width:720px){.has-play #hero>#hint{bottom:50px}}
 #play:hover{color:var(--text)}
 #play[hidden]{display:none}
 </style>
@@ -511,7 +513,7 @@ function build() {
 
   /* 1. About */
   const aH = $("#about h2"), hero = R("#hero"), heroText = Math.min(R("#hero h1").l, R("#hero .cta").l, R("#hero .line").l);
-  const hello = thread(head(aH), { lane: phone ? 12 : Math.min(pos.x - 30, heroText - 70), until: hero.b - (phone ? 90 : 60), sway: phone ? 4 : 46 });
+  const hello = thread(head(aH), { lane: phone ? 12 : Math.min(pos.x - 30, heroText - 70, R("#hero .line").l - (POINTS.pen.end[0] - POINTS.pen.tip[0]) * pen.k - 62), until: hero.b - (phone ? 90 : 60), sway: phone ? 4 : 46 });
   write(aH, when([$("#about .kicker"), $("#about .body"), $("#skills"), $("#about .certs")], .3));
 
   /* 2. Process */
@@ -709,6 +711,7 @@ addEventListener("resize", () => { if (COARSE && innerWidth === wasW && Math.abs
 function grain() { const n = 190, c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"), d = x.createImageData(n, n), v = Array.from({ length: n * n }, Math.random); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const g = (a, b) => v[((j + b + n) % n) * n + (i + a + n) % n], s = (g(0, 0) * 2 + g(1, 0) + g(0, 1) + g(-1, 0) + g(0, -1)) / 6, o = (j * n + i) * 4; d.data[o] = 110; d.data[o + 1] = 92; d.data[o + 2] = 62; d.data[o + 3] = clamp((s - .5) * 62, 0, 16) } x.putImageData(d, 0, 0); document.body.style.setProperty("--grain", `url(${c.toDataURL()})`) }
 
 async function start() {
+  if (REDUCED || STILL) root.classList.add("has-play");
   const wait = ms => new Promise(r => setTimeout(r, ms)); grain();
   await Promise.race([Promise.allSettled([document.fonts.load('700 40px "Caveat"'), document.fonts.load('40px "Instrument Serif"'), document.fonts.load('400 17px "Satoshi"'), ...$$("#pen img, #bottle img").map(i => i.decode?.())]), wait(2500)]);
   $$(".card img, #seal").forEach((i, n) => setTimeout(() => { i.loading = "eager"; i.decode?.().catch(() => {}) }, 1200 + n * 350)); // unpack the pictures early, one at a time
